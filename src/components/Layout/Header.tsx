@@ -1,6 +1,10 @@
 import { NavLink } from 'react-router-dom';
-
+import experiments from '../../registry/experiments';
 export default function Header() {
+  function resetActiveLab() {
+    window.dispatchEvent(new CustomEvent('simusist:reset'));
+  }
+
   return (
     <header className="app-header">
       <div className="header-brand">
@@ -14,24 +18,32 @@ export default function Header() {
             <line x1="20" y1="14" x2="27" y2="14" stroke="var(--accent)" strokeWidth="1.5" />
           </svg>
           <span className="brand-name">SimuSist</span>
+          <span className="brand-live-dot" title="Instrument system ready" aria-label="Instrument system ready" />
         </NavLink>
       </div>
 
       <nav className="header-nav" aria-label="SimuSist navigation">
-        <NavLink
-          to="/"
-          className={({ isActive }) => `nav-link${isActive ? ' nav-link--active' : ''}`}
-          end
-        >
-          Library
-        </NavLink>
-        <NavLink
-          to="/subjects/physics"
-          className={({ isActive }) => `nav-link${isActive ? ' nav-link--active' : ''}`}
-        >
-          Physics
-        </NavLink>
+        {experiments.map((experiment) => (
+          <NavLink
+            key={experiment.id}
+            to={`/experiments/${experiment.id}`}
+            className={({ isActive }) => `nav-link${isActive ? ' nav-link--active' : ''}`}
+            title={experiment.title}
+          >
+            {experiment.title
+              .replace(' by ', ' ')
+              .replace(' of ', ' ')
+              .replace('Rigidity Modulus', 'Rigidity')
+              .replace("Young's Modulus", 'Young’s Modulus')
+              .split(' ')
+              .slice(0, 3)
+              .join(' ')}
+          </NavLink>
+        ))}
       </nav>
+      <button type="button" className="header-reset" onClick={resetActiveLab}>
+        Reset / Isolate
+      </button>
     </header>
   );
 }

@@ -1,10 +1,17 @@
-import { Suspense } from 'react';
+import { Suspense, useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { getExperimentById } from '../registry/experiments';
 
 export default function ExperimentPage() {
   const { id } = useParams<{ id: string }>();
   const experiment = id ? getExperimentById(id) : undefined;
+  const [resetVersion, setResetVersion] = useState(0);
+
+  useEffect(() => {
+    const handleReset = () => setResetVersion((version) => version + 1);
+    window.addEventListener('simusist:reset', handleReset);
+    return () => window.removeEventListener('simusist:reset', handleReset);
+  }, []);
 
   if (!experiment) {
     return (
@@ -31,7 +38,7 @@ export default function ExperimentPage() {
       </div>
 
       <Suspense fallback={<div className="loading-experiment">Loading simulation…</div>}>
-        <ExperimentComponent />
+        <ExperimentComponent key={`${experiment.id}-${resetVersion}`} />
       </Suspense>
     </div>
   );
